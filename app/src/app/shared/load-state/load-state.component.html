@@ -1,0 +1,15 @@
+@if (loading()) {
+  <div class="skeletons" aria-busy="true">
+    @for (n of [1, 2, 3]; track n) {
+      <div class="skeleton-card">
+        <div class="shimmer image"></div>
+        <div class="shimmer line wide"></div>
+        <div class="shimmer line"></div>
+      </div>
+    }
+  </div>
+}
+@if (error()) {
+  <p class="gb-error" role="alert">{{ error() }}</p>
+  <ion-button (click)="retry.emit()">{{ 'common.retry' | t }}</ion-button>
+}

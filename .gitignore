@@ -1,0 +1,24 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+
+# Node / Angular
+node_modules/
+app/dist/
+app/.angular/
+
+# Android
+app/android/.gradle/
+app/android/build/
+app/android/app/build/
+app/android/local.properties
+app/android/app/src/main/assets/public/
+app/android/app/google-services.json
+
+# Secrets - never commit
+*.keystore
+*.jks
+.env
+appsettings.Production.json

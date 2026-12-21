@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Gaon Bazaar</string>
+    <string name="title_activity_main">Gaon Bazaar</string>
+    <string name="package_name">in.gaonbazaar.app</string>
+    <string name="custom_url_scheme">in.gaonbazaar.app</string>
+</resources>

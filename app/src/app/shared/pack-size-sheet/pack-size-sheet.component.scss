@@ -1,0 +1,66 @@
+.backdrop {
+  display: block;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgba(58, 13, 22, 0.45);
+}
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 21;
+  padding: 20px 16px 24px;
+  border-radius: 24px 24px 0 0;
+  background: var(--ion-background-color);
+  animation: up 0.2s ease-out;
+}
+h2 {
+  margin: 0;
+  font-size: 20px;
+}
+p {
+  margin: 2px 0 12px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--ion-border-color);
+}
+.grow {
+  flex: 1;
+}
+.add-btn {
+  min-width: 88px;
+  min-height: 38px;
+  border: 1px solid var(--ion-color-primary);
+  border-radius: 12px;
+  background: #fbe9ec;
+  color: var(--ion-color-primary);
+  font: inherit;
+  font-weight: 700;
+}
+.done {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 16px;
+  border: 0;
+  border-radius: 26px;
+  background: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+}
+@keyframes up {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}

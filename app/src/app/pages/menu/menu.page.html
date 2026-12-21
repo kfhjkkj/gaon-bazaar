@@ -1,0 +1,227 @@
+<ion-content [fullscreen]="true">
+  <div class="hero" [style.background]="heroColor()">
+    <ion-back-button defaultHref="/home" text="" class="back"></ion-back-button>
+    <span class="hero-emoji" aria-hidden="true">{{ heroEmoji() }}</span>
+  </div>
+
+  <div class="sheet">
+    <app-load-state [loading]="loading()" [error]="error()" (retry)="loadMenu()" />
+
+    @if (data(); as menu) {
+      <div class="info">
+        <h1 class="shop-name">{{ menu.shop.name }}</h1>
+        <div class="gb-soft">{{ menu.shop.description || (kindKey(menu.shop.kind) | t) }}</div>
+        @if (menu.shop.googleRating !== null) {
+          <a class="google-rating" [href]="menu.shop.googleMapsUrl" target="_blank" rel="noopener noreferrer">
+            ⭐ {{ menu.shop.googleRating }} · {{ 'shop.googleRatings' | t: { n: menu.shop.googleRatingsCount ?? 0 } }}
+          </a>
+        }
+        <div class="facts">
+          @if (menu.shop.isOpen) {
+            <span class="gb-chip-open">{{ 'shop.open' | t }}</span>
+            <span class="fact">⏱ {{ 'shop.readyIn' | t: { n: menu.shop.prepMinutes } }}</span>
+          } @else {
+            <span class="gb-chip-closed">{{ 'shop.closed' | t }}</span>
+          }
+        </div>
+        <div class="address">
+          <span class="gb-soft">📍 {{ menu.shop.addressText || ('menu.addressSoon' | t) }}</span>
+          <ion-button fill="outline" size="small" (click)="showDirections()">{{ 'menu.directions' | t }}</ion-button>
+        </div>
+      </div>
+
+      @if (!menu.shop.isOpen) {
+        <p class="gb-error note">{{ 'menu.closedNote' | t }}</p>
+      }
+
+      <h2 class="gb-section-title">{{ (isGrocery() ? 'menu.groceryHeading' : 'menu.today') | t }}</h2>
+
+      @if (isGrocery()) {
+        <div class="grocery-filters">
+          <p class="gb-soft demo-notice">{{ 'grocery.demoNotice' | t }}</p>
+          <label class="sr-only" for="grocery-search">{{ 'menu.searchProducts' | t }}</label>
+          <input
+            id="grocery-search"
+            class="grocery-search"
+            type="search"
+            [value]="searchTerm()"
+            [placeholder]="'menu.searchProducts' | t"
+            (input)="setSearch($event)"
+          />
+          <div class="filter-label">{{ 'menu.categories' | t }}</div>
+          <div class="filter-strip" role="group" [attr.aria-label]="'menu.categories' | t">
+            <button type="button" class="filter-chip" [class.on]="categoryFilter() === 'all'" (click)="selectCategory('all')">
+              {{ 'menu.allCategories' | t }}
+            </button>
+            @for (category of categories(); track category) {
+              <button
+                type="button"
+                class="filter-chip"
+                [class.on]="categoryFilter() === category"
+                (click)="selectCategory(category)"
+              >
+                {{ categoryLabel(category) }}
+              </button>
+            }
+          </div>
+          @if (brands().length > 0) {
+            <div class="filter-label">{{ 'menu.brands' | t }}</div>
+            <div class="filter-strip" role="group" [attr.aria-label]="'menu.brands' | t">
+              <button type="button" class="filter-chip" [class.on]="brandFilter() === 'all'" (click)="brandFilter.set('all')">
+                {{ 'menu.allBrands' | t }}
+              </button>
+              @for (brand of brands(); track brand) {
+                <button type="button" class="filter-chip" [class.on]="brandFilter() === brand" (click)="brandFilter.set(brand)">
+                  {{ brand }}
+                </button>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      @if (hasDietInfo()) {
+        <div class="diet" role="group" [attr.aria-label]="'menu.dietFilter' | t">
+          <button type="button" class="diet-btn" [class.on]="diet() === 'all'" (click)="diet.set('all')">
+            {{ 'menu.filterAll' | t }}
+          </button>
+          <button type="button" class="diet-btn veg-btn" [class.on]="diet() === 'veg'" (click)="diet.set('veg')">
+            <span class="veg"></span> {{ 'menu.veg' | t }}
+          </button>
+          <button type="button" class="diet-btn nonveg-btn" [class.on]="diet() === 'nonveg'" (click)="diet.set('nonveg')">
+            <span class="veg non"></span> {{ 'menu.nonVeg' | t }}
+          </button>
+        </div>
+      }
+
+      @if (isGrid()) {
+        <div class="grid">
+          @for (item of visibleItems(); track item.id) {
+            <div class="tile-card" [class.sold]="!item.isAvailable">
+              <div class="tile-pic">
+                @if (item.photoUrl) {
+                  <img [src]="item.photoUrl" [alt]="item.name" />
+                } @else {
+                  <span class="pic-emoji" aria-hidden="true">{{ heroEmoji() }}</span>
+                }
+              </div>
+              @if (item.brand) {
+                <small class="brand-label">{{ item.brand }}</small>
+              }
+              <div class="tile-name">
+                @if (item.isVeg !== null && item.isVeg !== undefined) {
+                  <span
+                    class="veg"
+                    [class.non]="!item.isVeg"
+                    [attr.aria-label]="(item.isVeg ? 'menu.veg' : 'menu.nonVeg') | t"
+                  ></span>
+                }
+                {{ item.name }}
+              </div>
+              @if (item.unit) {
+                <div class="gb-soft tile-unit">{{ item.unit }}</div>
+              }
+              <div class="tile-foot">
+                <strong>
+                  <span>₹{{ item.price }}</span>
+                  @if (isPack(item)) {
+                    <small class="gb-soft"> {{ perUnitKey(item) | t }}</small>
+                  }
+                  @if (discountPercent(item); as discount) {
+                    <span class="discount-meta">
+                      <s>₹{{ item.mrp }}</s>
+                      <span class="discount-badge">{{ 'menu.discount' | t: { pct: discount } }}</span>
+                    </span>
+                  }
+                </strong>
+                @if (!item.isAvailable) {
+                  <span class="gb-chip-closed">{{ 'menu.soldOut' | t }}</span>
+                } @else if (menu.shop.isOpen) {
+                  @if (isPack(item)) {
+                    <button type="button" class="add-btn grid-add" (click)="sheetItem.set(item)">
+                      {{ sizeButtonText(item) }}
+                    </button>
+                  } @else if (cart.quantityOf(item.id) > 0) {
+                    <app-quantity-stepper
+                      [quantity]="cart.quantityOf(item.id)"
+                      (decrease)="cart.decrement(item.id)"
+                      (increase)="cart.increment(item.id)"
+                    />
+                  } @else {
+                    <button type="button" class="add-btn grid-add" (click)="addToCart(item)">{{ 'menu.add' | t }}</button>
+                  }
+                }
+                @if (visibleItems().length === 0) {
+                  <p class="gb-soft no-products">{{ 'menu.noProducts' | t }}</p>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        @for (item of visibleItems(); track item.id) {
+          <div class="item" [class.sold]="!item.isAvailable">
+            <div class="grow">
+              <div class="name">
+                @if (item.isVeg !== null && item.isVeg !== undefined) {
+                  <span
+                    class="veg"
+                    [class.non]="!item.isVeg"
+                    [attr.aria-label]="(item.isVeg ? 'menu.veg' : 'menu.nonVeg') | t"
+                  ></span>
+                }
+                {{ item.name }}
+              </div>
+              <div class="price">
+                ₹{{ item.price }}
+                @if (discountPercent(item); as discount) {
+                  <s class="mrp">₹{{ item.mrp }}</s>
+                  <span class="discount-badge">{{ 'menu.discount' | t: { pct: discount } }}</span>
+                }
+                @if (item.unit) {
+                  <span class="gb-soft">· {{ item.unit }}</span>
+                }
+              </div>
+              @if (!item.isAvailable) {
+                <span class="gb-chip-closed">{{ 'menu.soldOut' | t }}</span>
+              }
+            </div>
+
+            <div class="pic">
+              @if (item.photoUrl) {
+                <img [src]="item.photoUrl" [alt]="item.name" />
+              } @else {
+                <span class="pic-emoji" aria-hidden="true">{{ heroEmoji() }}</span>
+              }
+
+              @if (item.isAvailable && menu.shop.isOpen) {
+                <div class="action">
+                  @if (isPack(item)) {
+                    <button type="button" class="add-btn" (click)="sheetItem.set(item)">{{ sizeButtonText(item) }}</button>
+                  } @else if (cart.quantityOf(item.id) > 0) {
+                    <app-quantity-stepper
+                      [quantity]="cart.quantityOf(item.id)"
+                      (decrease)="cart.decrement(item.id)"
+                      (increase)="cart.increment(item.id)"
+                    />
+                  } @else {
+                    <button type="button" class="add-btn" (click)="addToCart(item)">{{ 'menu.add' | t }}</button>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        }
+      }
+    }
+  </div>
+</ion-content>
+
+<app-pack-size-sheet
+  [item]="sheetItem()"
+  [shopOpen]="data()?.shop?.isOpen ?? false"
+  (dismiss)="sheetItem.set(null)"
+  (add)="addPack($event)"
+/>
+
+<app-cart-bar />

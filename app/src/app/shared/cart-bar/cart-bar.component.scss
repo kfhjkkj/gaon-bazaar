@@ -1,0 +1,44 @@
+.cart-bar {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 11;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 60px;
+  padding: 0 20px;
+  border-radius: 18px;
+  background: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast);
+  box-shadow: 0 6px 18px rgba(58, 13, 22, 0.35);
+  text-decoration: none;
+  animation: rise 0.25s ease-out;
+}
+.above-nav {
+  bottom: 76px;
+}
+.left {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.shop {
+  font-size: 12px;
+  opacity: 0.85;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.right {
+  flex-shrink: 0;
+  font-weight: 700;
+  font-size: 16px;
+}
+@keyframes rise {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}

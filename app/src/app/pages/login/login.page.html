@@ -1,0 +1,80 @@
+<ion-content class="ion-padding">
+  <div class="wrap">
+    <div class="lang-row"><app-lang-switch /></div>
+
+    <h1 class="brand">{{ 'app.name' | t }}</h1>
+    <p class="gb-soft tagline">{{ 'app.tagline' | t }}</p>
+
+    @if (step() === 'phone') {
+      <h2 class="gb-section-title">{{ 'login.roleTitle' | t }}</h2>
+      <div class="choices role-choices" role="group" [attr.aria-label]="'login.roleTitle' | t">
+        <button
+          type="button"
+          class="choice"
+          [class.active]="selectedRole() === 'Customer'"
+          (click)="selectedRole.set('Customer')"
+        >
+          {{ 'login.roleCustomer' | t }}
+        </button>
+        <button
+          type="button"
+          class="choice"
+          [class.active]="selectedRole() === 'ShopOwner'"
+          (click)="selectedRole.set('ShopOwner')"
+        >
+          {{ 'login.roleOwner' | t }}
+        </button>
+        <button type="button" class="choice" [class.active]="selectedRole() === 'Rider'" (click)="selectedRole.set('Rider')">
+          {{ 'login.roleRider' | t }}
+        </button>
+      </div>
+      <label for="phone">{{ 'login.phoneLabel' | t }}</label>
+      <input
+        id="phone"
+        class="gb-input"
+        type="tel"
+        inputmode="numeric"
+        maxlength="10"
+        [placeholder]="'login.phonePlaceholder' | t"
+        [(ngModel)]="phone"
+      />
+      <ion-button expand="block" class="gb-pill-btn" [disabled]="busy() || phone.length !== 10" (click)="sendOtp()">
+        @if (busy()) {
+          <ion-spinner name="dots"></ion-spinner>
+        } @else {
+          {{ 'login.sendOtp' | t }}
+        }
+      </ion-button>
+    } @else {
+      <p>{{ 'login.otpSent' | t: { phone: phone } }}</p>
+      <p class="gb-soft" role="status">{{ 'login.otpInstructions' | t }}</p>
+
+      <label for="name">{{ 'login.nameLabel' | t }}</label>
+      <input id="name" class="gb-input" type="text" [placeholder]="'login.namePlaceholder' | t" [(ngModel)]="name" />
+
+      <label for="code">{{ 'login.otpLabel' | t }}</label>
+      <input
+        id="code"
+        class="gb-input"
+        type="tel"
+        inputmode="numeric"
+        maxlength="6"
+        [placeholder]="'login.otpPlaceholder' | t"
+        [(ngModel)]="code"
+      />
+
+      <ion-button expand="block" class="gb-pill-btn" [disabled]="busy() || code.length !== 6" (click)="verifyOtp()">
+        @if (busy()) {
+          <ion-spinner name="dots"></ion-spinner>
+        } @else {
+          {{ 'login.submit' | t }}
+        }
+      </ion-button>
+      <ion-button expand="block" fill="clear" (click)="step.set('phone')">{{ 'login.changeNumber' | t }}</ion-button>
+    }
+
+    @if (error()) {
+      <p class="gb-error" role="alert">{{ error() }}</p>
+    }
+  </div>
+</ion-content>

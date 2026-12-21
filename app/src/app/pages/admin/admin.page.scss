@@ -1,0 +1,19 @@
+.actions-bar { --min-height: 44px; }
+.stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.stat { display: flex; flex-direction: column; padding: 14px; }
+.stat strong { font-size: 22px; }
+.earnings > div { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; }
+.earnings .total { border-bottom: 0; font-size: 18px; }
+.upi-settings label { display: block; margin: 12px 0 6px; }
+.toggle-row { display: flex; justify-content: space-between; align-items: center; }
+.review-card { margin-bottom: 12px; }
+.review-card h3 { margin: 0 0 8px; }
+.review-card p { margin: 6px 0; }
+.review-photo {
+  display: block;
+  width: 100%;
+  max-height: 200px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+.review-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }

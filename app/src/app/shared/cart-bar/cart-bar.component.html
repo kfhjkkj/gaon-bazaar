@@ -1,0 +1,9 @@
+@if (cart.count() > 0) {
+  <a class="cart-bar" [class.above-nav]="aboveNav()" routerLink="/checkout">
+    <span class="left">
+      <strong>{{ itemsKey() | t: { count: cart.count() } }}</strong>
+      <span class="shop">{{ cart.shopName() }} · ₹{{ cart.total() }}</span>
+    </span>
+    <span class="right">{{ 'cart.view' | t }} <span aria-hidden="true">›</span></span>
+  </a>
+}

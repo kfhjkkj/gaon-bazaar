@@ -1,0 +1,7 @@
+ALTER TABLE MenuItems ADD PriceUpdatedAt DATETIMEOFFSET NOT NULL
+    CONSTRAINT DF_MenuItems_PriceUpdatedAt DEFAULT SYSDATETIMEOFFSET();
+
+ALTER TABLE OrderItems ADD
+    PhotoUrl NVARCHAR(400) NULL,
+    StockReserved BIT NOT NULL
+        CONSTRAINT DF_OrderItems_StockReserved DEFAULT 0;

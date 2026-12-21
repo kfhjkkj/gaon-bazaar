@@ -1,0 +1,142 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>🛵 {{ 'rider.title' | t }}</ion-title>
+  </ion-toolbar>
+  <ion-toolbar color="primary" class="actions-bar">
+    <span class="today">{{ 'rider.deliveredToday' | t: { n: deliveredToday() } }}</span>
+    <ion-buttons slot="end">
+      <app-lang-switch />
+      <ion-button (click)="logout()">{{ 'owner.logout' | t }}</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <app-load-state [loading]="loading()" [error]="error()" (retry)="start()" />
+  @if (locationError()) {
+    <p class="gb-error" role="status">{{ locationError() }}</p>
+  }
+
+  @if (earnings(); as wallet) {
+    <h2 class="gb-section-title">{{ 'rider.earningsTitle' | t }}</h2>
+    <div class="gb-card wallet">
+      <div><span>{{ 'rider.earned' | t }}</span><strong>₹{{ wallet.earned }}</strong></div>
+      <div><span>{{ 'rider.pendingWithdrawal' | t }}</span><strong>₹{{ wallet.pending }}</strong></div>
+      <div><span>{{ 'rider.availableBalance' | t }}</span><strong>₹{{ wallet.available }}</strong></div>
+      <label for="payout-upi">{{ 'rider.upiId' | t }}</label>
+      <input id="payout-upi" class="gb-input" [(ngModel)]="payoutUpiId" placeholder="name@bank" />
+      <label for="payout-amount">{{ 'rider.withdrawAmount' | t }}</label>
+      <input id="payout-amount" class="gb-input" type="number" min="1" step="0.01" [(ngModel)]="payoutAmount" />
+      <ion-button expand="block" [disabled]="!payoutUpiId || payoutAmount <= 0 || wallet.available <= 0" (click)="requestWithdrawal()">
+        {{ 'rider.requestWithdrawal' | t }}
+      </ion-button>
+      <p class="gb-soft">{{ 'rider.manualWithdrawalNote' | t }}</p>
+      @for (payout of wallet.payouts; track payout.id) {
+        <div class="payout-row">
+          <span>₹{{ payout.amount }} · {{ payoutStatusKey(payout.status) | t }}</span>
+          @if (payout.adminNote) { <span class="gb-soft">{{ payout.adminNote }}</span> }
+        </div>
+      }
+    </div>
+  }
+
+  @if (feedback(); as review) {
+    <h2 class="gb-section-title">{{ 'rider.feedbackTitle' | t }}</h2>
+    <div class="gb-card wallet">
+      <strong>⭐ {{ review.averageRating ?? '—' }} · {{ 'rider.feedbackCount' | t: { n: review.feedbackCount } }}</strong>
+      @for (item of review.recent; track item.createdAt) {
+        <div class="payout-row">
+          <span>⭐ {{ item.rating }} / 5</span>
+          @if (item.comment) { <span class="gb-soft">{{ item.comment }}</span> }
+        </div>
+      }
+    </div>
+  }
+
+  @if (mine().length > 0) {
+    <h2 class="gb-section-title">{{ 'rider.myDelivery' | t }}</h2>
+    @for (d of mine(); track d.id) {
+      <div class="gb-card delivery active">
+        <div class="head">
+          <strong>{{ 'order.number' | t: { id: d.id } }}</strong>
+          <span>{{ 'rider.items' | t: { n: d.itemCount } }}</span>
+        </div>
+
+        <div class="stop">
+          <span class="label">🏪 {{ 'rider.pickupAt' | t }}</span>
+          <strong>{{ d.shopName }}</strong>
+          <span class="gb-soft">{{ d.shopAddress || ('rider.noAddress' | t) }}</span>
+        </div>
+        <div class="stop">
+          <span class="label">🏠 {{ 'rider.dropAt' | t }}</span>
+          <strong>{{ d.customerName || d.customerPhone }}</strong>
+          <span class="gb-soft">{{ d.deliveryAddress || ('rider.noAddress' | t) }}</span>
+          @if (d.note) {
+            <span class="gb-soft">📝 {{ d.note }}</span>
+          }
+        </div>
+
+        <div class="money">
+          @if (d.paymentMethod === 'Cash') {
+            <strong>💵 {{ 'rider.cash' | t: { amount: d.grandTotal } }}</strong>
+          } @else {
+            <strong>✅ {{ 'rider.paidOnline' | t }}</strong>
+          }
+          <span class="gb-soft">{{ 'rider.fee' | t: { fee: d.riderFee } }}</span>
+          @if (d.deliveryDistanceKm) {
+            <span class="gb-soft">{{ 'rider.roundTripDistance' | t: { km: roundTripKm(d) } }}</span>
+          }
+        </div>
+
+        <div class="buttons">
+          <ion-button fill="outline" size="small" (click)="goToShop(d)">{{ 'rider.toShop' | t }}</ion-button>
+          <ion-button fill="outline" size="small" (click)="goToCustomer(d)">{{ 'rider.toCustomer' | t }}</ion-button>
+          @if (d.customerPhone) {
+            <ion-button fill="outline" size="small" [href]="'tel:' + d.customerPhone">{{ 'rider.call' | t }}</ion-button>
+          }
+        </div>
+
+        @if (d.status === 'RiderAssigned') {
+          <ion-button expand="block" class="gb-pill-btn" (click)="move(d, 'PickedUp')">{{ 'rider.pickedUp' | t }}</ion-button>
+        } @else {
+          <ion-button expand="block" color="success" class="gb-pill-btn" (click)="move(d, 'Delivered')">
+            {{ 'rider.delivered' | t }}
+          </ion-button>
+        }
+      </div>
+    }
+  }
+
+  <h2 class="gb-section-title">{{ 'rider.available' | t }}</h2>
+  @for (d of available(); track d.id) {
+    <div class="gb-card delivery">
+      <div class="head">
+        <strong>{{ 'order.number' | t: { id: d.id } }}</strong>
+        <span>{{ 'rider.items' | t: { n: d.itemCount } }}</span>
+      </div>
+      <div class="stop">
+        <span class="label">🏪 {{ 'rider.pickupAt' | t }}</span>
+        <strong>{{ d.shopName }}</strong>
+        <span class="gb-soft">{{ d.shopAddress || ('rider.noAddress' | t) }}</span>
+      </div>
+      <div class="stop">
+        <span class="label">🏠 {{ 'rider.dropAt' | t }}</span>
+        <span class="gb-soft">{{ d.deliveryAddress || ('rider.noAddress' | t) }}</span>
+      </div>
+      <div class="money">
+        <strong>{{ 'rider.fee' | t: { fee: d.riderFee } }}</strong>
+        @if (d.deliveryDistanceKm) {
+          <span class="gb-soft">{{ 'rider.roundTripDistance' | t: { km: roundTripKm(d) } }}</span>
+        }
+      </div>
+      <div class="offer-actions">
+        <ion-button expand="block" class="gb-pill-btn" (click)="take(d)">{{ 'rider.take' | t }}</ion-button>
+        <ion-button expand="block" fill="outline" color="medium" (click)="decline(d)">{{ 'rider.decline' | t }}</ion-button>
+      </div>
+    </div>
+  } @empty {
+    @if (!loading() && !error()) {
+      <app-empty-state emoji="🛵" [title]="'rider.none' | t" />
+    }
+  }
+</ion-content>

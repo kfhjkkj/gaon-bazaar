@@ -1,0 +1,23 @@
+<nav class="nav">
+  <a routerLink="/home" routerLinkActive="active">
+    <span class="icon" aria-hidden="true">🏠</span>
+    <span>{{ 'nav.home' | t }}</span>
+  </a>
+  <a routerLink="/orders" routerLinkActive="active">
+    <span class="icon" aria-hidden="true">🧾</span>
+    <span>{{ 'nav.orders' | t }}</span>
+  </a>
+  <a routerLink="/checkout" routerLinkActive="active">
+    <span class="icon" aria-hidden="true">
+      🛍️
+      @if (cart.count() > 0) {
+        <b class="badge">{{ cart.count() }}</b>
+      }
+    </span>
+    <span>{{ 'nav.cart' | t }}</span>
+  </a>
+  <a routerLink="/profile" routerLinkActive="active">
+    <span class="icon" aria-hidden="true">👤</span>
+    <span>{{ 'nav.profile' | t }}</span>
+  </a>
+</nav>

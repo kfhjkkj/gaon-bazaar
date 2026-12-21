@@ -1,0 +1,31 @@
+@if (item(); as it) {
+  <button type="button" class="backdrop" tabindex="-1" aria-hidden="true" (click)="dismiss.emit()"></button>
+  <section class="sheet" role="dialog" [attr.aria-label]="'menu.chooseSizeTitle' | t">
+    <h2>{{ it.brand ? it.brand + ' ' : '' }}{{ it.name }}</h2>
+    <p class="gb-soft">
+      {{ 'menu.chooseSizeTitle' | t }} · ₹{{ it.price }} {{ (it.packUnit === 'Volume' ? 'menu.perLitre' : 'menu.perKg') | t }}
+    </p>
+
+    @for (size of sizesOf(it); track size) {
+      <div class="row">
+        <div class="grow">
+          <strong>{{ i18n.packLabel(size, it.packUnit ?? 'Weight') }}</strong>
+          <div class="gb-soft">₹{{ price(it.price, size) }}</div>
+        </div>
+        @if (shopOpen()) {
+          @if (cart.quantityOf(it.id, size) > 0) {
+            <app-quantity-stepper
+              [quantity]="cart.quantityOf(it.id, size)"
+              (decrease)="cart.decrement(it.id, size)"
+              (increase)="cart.increment(it.id, size)"
+            />
+          } @else {
+            <button type="button" class="add-btn" (click)="add.emit(size)">{{ 'menu.add' | t }}</button>
+          }
+        }
+      </div>
+    }
+
+    <button type="button" class="done" (click)="dismiss.emit()">{{ 'menu.done' | t }}</button>
+  </section>
+}

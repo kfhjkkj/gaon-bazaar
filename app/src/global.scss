@@ -1,0 +1,109 @@
+/* Global styles for Gaon Bazaar */
+html,
+body {
+  background: var(--ion-background-color);
+}
+
+body {
+  color: var(--ion-text-color);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+ion-content {
+  --background: var(--gb-canvas);
+}
+
+ion-toolbar {
+  --background: var(--gb-surface);
+  --color: var(--ion-text-color);
+}
+
+.gb-map-pin {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
+}
+.gb-map-pin--rider {
+  background: #1769aa;
+}
+.gb-map-pin--delivery {
+  background: #e8751a;
+}
+
+.gb-input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 50px;
+  border-radius: 14px;
+  border: 1px solid var(--ion-border-color);
+  background: var(--gb-surface);
+  padding: 0 16px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ion-text-color);
+  transition:
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+.gb-input:focus {
+  outline: none;
+  border-color: var(--ion-color-primary);
+  box-shadow: 0 0 0 3px rgba(var(--ion-color-primary-rgb), 0.12);
+}
+textarea.gb-input {
+  min-height: 88px;
+  padding: 12px 16px;
+  border-radius: 14px;
+}
+a.gb-card {
+  color: inherit;
+}
+ion-content::part(scroll) {
+  padding-bottom: 104px;
+}
+
+ion-button.gb-pill-btn {
+  --border-radius: 14px;
+  font-weight: 700;
+}
+
+/* Shared text styles, use these classes instead of repeating CSS in every page */
+.gb-section-title {
+  margin: 22px 0 10px;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--gb-maroon-dark);
+}
+
+.gb-soft {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--gb-text-soft);
+}
+
+.gb-error {
+  color: var(--ion-color-danger);
+  font-weight: 600;
+}
+
+/* Ionic makes button text CAPITAL by default, we keep normal letters */
+ion-button {
+  text-transform: none;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid rgba(var(--ion-color-primary-rgb), 0.28);
+  outline-offset: 2px;
+}
+
+.nav-space::part(scroll) {
+  padding-bottom: 84px;
+}

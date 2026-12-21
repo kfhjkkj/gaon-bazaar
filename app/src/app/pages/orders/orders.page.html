@@ -1,0 +1,28 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start"><ion-back-button defaultHref="/home" text=""></ion-back-button></ion-buttons>
+    <ion-title>{{ 'orders.title' | t }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding nav-space">
+  <app-load-state [loading]="loading()" [error]="error()" (retry)="loadOrders()" />
+
+  @for (order of orders(); track order.id) {
+    <a class="gb-card order" [routerLink]="['/order', order.id]">
+      <div class="top">
+        <strong>{{ emojiOf(order.status) }} {{ 'order.number' | t: { id: order.id } }}</strong>
+        <span>₹{{ order.grandTotal }}</span>
+      </div>
+      <div class="gb-soft">
+        {{ i18n.status(order.status) }} · {{ order.createdAt | date: 'd MMM, h:mm a' : undefined : i18n.lang() }}
+      </div>
+    </a>
+  } @empty {
+    @if (!loading() && !error()) {
+      <app-empty-state emoji="🧾" [title]="'orders.none' | t" [hint]="'orders.noneHint' | t" />
+    }
+  }
+</ion-content>
+
+<app-bottom-nav />

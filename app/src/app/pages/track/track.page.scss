@@ -1,0 +1,128 @@
+.banner {
+  margin-bottom: 14px;
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast);
+}
+.banner.good {
+  background: var(--ion-color-success);
+  color: #fff;
+}
+.banner.bad {
+  background: var(--ion-color-danger);
+  color: #fff;
+}
+.small {
+  font-size: 14px;
+}
+.big {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.step {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--gb-text-soft);
+}
+.step.done {
+  color: var(--ion-text-color);
+  font-weight: 600;
+}
+.dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  box-sizing: border-box;
+  border: 2px solid #c9b8a2;
+  border-radius: 14px;
+  font-size: 14px;
+}
+.step.done .dot {
+  background: var(--ion-color-success);
+  border-color: var(--ion-color-success);
+  color: #fff;
+}
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 0;
+}
+.invoice-item-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.invoice-item-photo {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+.line.total {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ion-border-color);
+  font-weight: 700;
+}
+ion-button {
+  margin-top: 14px;
+}
+.rider-feedback {
+  margin-top: 14px;
+}
+.live-tracking {
+  margin-bottom: 14px;
+}
+.live-tracking h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+.arrival-status {
+  margin: 0 0 4px;
+  font-weight: 700;
+}
+.distance,
+.map-note {
+  margin: 0 0 10px;
+  color: var(--gb-text-soft);
+  font-size: 13px;
+}
+.map-note {
+  margin: 8px 0 0;
+}
+.map-unavailable {
+  margin-bottom: 14px;
+}
+.rating-choice {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 10px 0 16px;
+}
+.rating-choice button {
+  border: 0;
+  background: transparent;
+  color: #b7b7b7;
+  font-size: 32px;
+}
+.rating-choice button.selected {
+  color: #e6a700;
+}
+.rider-feedback label {
+  display: block;
+  margin-bottom: 6px;
+}

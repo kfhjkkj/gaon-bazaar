@@ -1,0 +1,177 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start"><ion-back-button defaultHref="/home" text=""></ion-back-button></ion-buttons>
+    <ion-title>{{ 'checkout.title' | t }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (cartReviewNotice()) {
+    <p class="gb-soft cart-review-notice" role="status">{{ cartReviewNotice() }}</p>
+  }
+  @if (cart.count() === 0) {
+    <app-empty-state emoji="🛒" [title]="'checkout.empty' | t" [hint]="'checkout.emptyHint' | t">
+      <ion-button class="gb-pill-btn" (click)="goHome()">{{ 'checkout.browse' | t }}</ion-button>
+    </app-empty-state>
+  } @else {
+    <h2 class="gb-section-title">{{ cart.shopName() }}</h2>
+    @for (line of cart.lines(); track line.item.id + ':' + line.size) {
+      <div class="gb-card row">
+        <div class="grow">
+          <div class="name">
+            {{ line.item.brand ? line.item.brand + ' ' : '' }}{{ line.item.name }}
+            @if (line.size) {
+              <span class="gb-soft">· {{ i18n.packLabel(line.size, line.item.packUnit ?? 'Weight') }}</span>
+            }
+          </div>
+          <div class="gb-soft">₹{{ price(line) }} × {{ line.qty }}</div>
+        </div>
+        <app-quantity-stepper
+          [quantity]="line.qty"
+          (decrease)="cart.decrement(line.item.id, line.size)"
+          (increase)="cart.increment(line.item.id, line.size)"
+        />
+      </div>
+    }
+
+    <h2 class="gb-section-title">{{ 'checkout.billTitle' | t }}</h2>
+    <div class="gb-card bill">
+      <div class="bill-row">
+        <span>{{ 'checkout.itemTotal' | t }}</span>
+        <span>₹{{ cart.total() }}</span>
+      </div>
+      @if (orderType() === 'Delivery') {
+        <div class="bill-row">
+          <span>{{ 'checkout.deliveryFee' | t }}</span>
+          @if (deliveryFee() === 0) {
+            <span class="free">{{ 'checkout.free' | t }}</span>
+          } @else {
+            <span>₹{{ deliveryFee() }}</span>
+          }
+        </div>
+      } @else {
+        <div class="bill-row">
+          <span>{{ 'checkout.pickupFree' | t }}</span>
+          <span class="free">{{ 'checkout.free' | t }}</span>
+        </div>
+      }
+      <div class="bill-row">
+        <span>{{ 'checkout.platformFee' | t }}</span>
+        <span>₹{{ platformFee }}</span>
+      </div>
+      @if (shopKind() === 'Grocery' && bagRequested()) {
+        <div class="bill-row">
+          <span>{{ 'checkout.bagFee' | t }}</span>
+          <span>₹{{ bagFee }}</span>
+        </div>
+      }
+      <div class="bill-row grand">
+        <span>{{ 'checkout.total' | t }}</span>
+        <span>₹{{ grandTotal() }}</span>
+      </div>
+    </div>
+
+    @if (orderType() === 'Delivery') {
+      @if (deliveryFee() === 0) {
+        <p class="free-note">{{ 'checkout.freeDelivery' | t }}</p>
+      } @else {
+        <p class="nudge">🛵 {{ 'checkout.addForFree' | t: { n: amountForFreeDelivery() } }}</p>
+      }
+    }
+
+    <h2 class="gb-section-title">{{ 'checkout.howTitle' | t }}</h2>
+    <div class="choices" role="group" [attr.aria-label]="'checkout.orderMethodLabel' | t">
+      <button type="button" class="choice" [class.active]="orderType() === 'Pickup'" (click)="orderType.set('Pickup')">
+        {{ 'checkout.pickup' | t }}
+      </button>
+      <button
+        type="button"
+        class="choice"
+        [class.active]="orderType() === 'Delivery'"
+        [disabled]="!features.delivery"
+        (click)="orderType.set('Delivery')"
+      >
+        {{ 'checkout.delivery' | t }}
+        @if (!features.delivery) {
+          <small>{{ 'checkout.comingSoon' | t }}</small>
+        }
+      </button>
+    </div>
+
+    @if (orderType() === 'Delivery') {
+      <label for="address">{{ 'checkout.address' | t }}</label>
+      <textarea id="address" class="gb-input" rows="2" [(ngModel)]="address"></textarea>
+      @if (locationError()) {
+        <p class="gb-error">{{ locationError() }}</p>
+      }
+    }
+
+    @if (shopKind() === 'Grocery') {
+      <h2 class="gb-section-title">{{ 'checkout.bagTitle' | t }}</h2>
+      <label class="gb-card bag-choice">
+        <input type="checkbox" [checked]="bagRequested()" (change)="bagRequested.set($any($event.target).checked)" />
+        <span>{{ 'checkout.bagChoice' | t: { fee: bagFee } }}</span>
+      </label>
+    } @else if (shopKind() === 'Restaurant') {
+      <h2 class="gb-section-title">{{ 'checkout.cutleryTitle' | t }}</h2>
+      <label class="gb-card bag-choice">
+        <input type="checkbox" [checked]="cutleryRequested()" (change)="cutleryRequested.set($any($event.target).checked)" />
+        <span>{{ 'checkout.cutleryChoice' | t }}</span>
+      </label>
+    }
+
+    @if (loadingShop()) {
+      <p class="gb-soft">{{ 'common.loading' | t }}</p>
+    }
+    @if (error() && shopKind() === null) {
+      <ion-button fill="outline" (click)="loadShopKind()">{{ 'common.retry' | t }}</ion-button>
+    }
+
+    <h2 class="gb-section-title">{{ 'checkout.payTitle' | t }}</h2>
+    <div class="choices" role="group" [attr.aria-label]="'checkout.payMethodLabel' | t">
+      <button type="button" class="choice" [class.active]="payment() === 'Cash'" (click)="payment.set('Cash')">
+        {{ 'payment.Cash' | t }}
+      </button>
+      <button
+        type="button"
+        class="choice"
+        [class.active]="payment() === 'Upi'"
+        [disabled]="!features.upi"
+        (click)="payment.set('Upi')"
+      >
+        {{ 'payment.Upi' | t }}
+        @if (!features.upi) {
+          <small>{{ 'checkout.comingSoon' | t }}</small>
+        }
+      </button>
+    </div>
+
+    <label for="note">{{ 'checkout.note' | t }}</label>
+    <input id="note" class="gb-input" type="text" [(ngModel)]="note" />
+
+    @if (error()) {
+      <p class="gb-error" role="alert">{{ error() }}</p>
+    }
+  }
+</ion-content>
+
+@if (cart.count() > 0) {
+  <div class="bottom">
+    <div class="sum">
+      <span>{{ 'checkout.total' | t }}</span>
+      <strong>₹{{ grandTotal() }}</strong>
+    </div>
+    <ion-button
+      expand="block"
+      class="gb-pill-btn"
+      [disabled]="busy() || loadingShop() || shopKind() === null"
+      (click)="placeOrder()"
+    >
+      @if (busy()) {
+        <ion-spinner name="dots"></ion-spinner>
+      } @else {
+        {{ 'checkout.place' | t }}
+      }
+    </ion-button>
+  </div>
+}

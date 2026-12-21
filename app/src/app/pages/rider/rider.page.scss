@@ -1,0 +1,61 @@
+.actions-bar {
+  --min-height: 44px;
+}
+.today {
+  padding-left: 16px;
+  font-size: 14px;
+}
+.delivery {
+  margin-bottom: 14px;
+}
+.delivery.active {
+  border-left: 5px solid var(--ion-color-secondary);
+}
+.head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.stop {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 12px;
+}
+.label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gb-text-soft);
+}
+.money {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 12px;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.wallet {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.wallet > div:not(.payout-row) {
+  display: flex;
+  justify-content: space-between;
+}
+.payout-row {
+  display: grid;
+  gap: 3px;
+  border-top: 1px solid var(--gb-border);
+  padding-top: 8px;
+}
+.offer-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}

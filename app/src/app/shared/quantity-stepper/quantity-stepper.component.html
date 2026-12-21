@@ -1,0 +1,5 @@
+<div class="stepper">
+  <button type="button" [attr.aria-label]="'menu.decrease' | t" (click)="decrease.emit()">−</button>
+  <span>{{ quantity() }}</span>
+  <button type="button" [attr.aria-label]="'menu.increase' | t" (click)="increase.emit()">+</button>
+</div>

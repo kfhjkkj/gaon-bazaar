@@ -1,0 +1,94 @@
+<ion-content [fullscreen]="true">
+  <header class="top">
+    <div class="top-row">
+      <div class="where">
+        @if (fastestMinutes(); as minutes) {
+          <span class="headline">⚡ {{ 'home.readyIn' | t: { n: minutes } }}</span>
+        } @else {
+          <span class="where-label">{{ 'home.pickupFrom' | t }}</span>
+        }
+        <span class="where-name">📍 {{ villageName }}</span>
+      </div>
+      <app-lang-switch />
+    </div>
+
+    <label class="search">
+      <span aria-hidden="true">🔍</span>
+      <input type="search" [placeholder]="'home.search' | t" [value]="query()" (input)="query.set($any($event.target).value)" />
+    </label>
+  </header>
+
+  <main class="body">
+    <section class="banner" [attr.aria-label]="'app.name' | t">
+      <div>
+        <div class="banner-title">{{ 'app.tagline' | t }}</div>
+        <div class="banner-sub">{{ 'app.name' | t }}</div>
+      </div>
+      <span class="banner-emoji" aria-hidden="true">🛵</span>
+    </section>
+
+    <h2 class="gb-section-title">{{ 'home.whatToday' | t }}</h2>
+    <div class="tiles" role="group" [attr.aria-label]="'home.filterLabel' | t">
+      @for (filter of filters; track filter.value) {
+        <button
+          type="button"
+          class="tile"
+          [class.active]="selectedKind() === filter.value"
+          (click)="selectedKind.set(filter.value)"
+        >
+          <span class="tile-icon" [style.background]="filter.color">{{ filter.emoji }}</span>
+          <span class="tile-label">{{ filter.labelKey | t }}</span>
+        </button>
+      }
+    </div>
+
+    <h2 class="gb-section-title">{{ 'home.allShops' | t }}</h2>
+    <div class="chips">
+      <button type="button" class="chip" [class.on]="onlyOpen()" (click)="onlyOpen.set(!onlyOpen())">
+        🟢 {{ 'home.openNow' | t }}
+      </button>
+      <button type="button" class="chip" [class.on]="onlyFast()" (click)="onlyFast.set(!onlyFast())">
+        ⚡ {{ 'home.fast' | t }}
+      </button>
+      <span class="gb-soft count">{{ 'home.openCount' | t: { n: openCount() } }}</span>
+    </div>
+
+    <app-load-state [loading]="loading()" [error]="error()" (retry)="loadShops()" />
+
+    @for (shop of visibleShops(); track shop.id) {
+      <a class="shop" [class.closed]="!shop.isOpen" [routerLink]="['/shop', shop.id]">
+        <div class="shop-image" [style.background]="colorOf(shop.kind)">
+          @if (shop.photoUrl) {
+            <img [src]="shop.photoUrl" [alt]="shop.name" />
+          } @else {
+            <span class="shop-emoji" aria-hidden="true">{{ emojiOf(shop.kind) }}</span>
+          }
+          @if (shop.isOpen) {
+            <span class="time">⏱ {{ 'shop.readyIn' | t: { n: shop.prepMinutes } }}</span>
+          } @else {
+            <span class="time off">{{ 'shop.closed' | t }}</span>
+          }
+        </div>
+        <div class="shop-info">
+          <div class="shop-name">{{ shop.name }}</div>
+          @if (shop.googleRating !== null) {
+            <span class="google-rating">
+              ⭐ {{ shop.googleRating }} · {{ 'shop.googleRatings' | t: { n: shop.googleRatingsCount ?? 0 } }}
+            </span>
+          }
+          <div class="gb-soft">{{ shop.description || (kindKey(shop.kind) | t) }}</div>
+          @if (shop.addressText) {
+            <div class="gb-soft">📍 {{ shop.addressText }}</div>
+          }
+        </div>
+      </a>
+    } @empty {
+      @if (!loading() && !error()) {
+        <app-empty-state emoji="🏪" [title]="(query() ? 'home.noResults' : 'home.noShops') | t" />
+      }
+    }
+  </main>
+</ion-content>
+
+<app-cart-bar [aboveNav]="true" />
+<app-bottom-nav />

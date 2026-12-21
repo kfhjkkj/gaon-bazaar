@@ -1,0 +1,102 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>{{ 'admin.title' | t }}</ion-title>
+  </ion-toolbar>
+  <ion-toolbar color="primary" class="actions-bar">
+    <ion-buttons slot="end">
+      <app-lang-switch />
+      <ion-button (click)="logout()">{{ 'owner.logout' | t }}</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (dashboard(); as d) {
+    <h2 class="gb-section-title">{{ 'admin.overview' | t }}</h2>
+    <div class="stats">
+      <div class="gb-card stat"><strong>{{ d.totalOrders }}</strong><span>{{ 'admin.totalOrders' | t }}</span></div>
+      <div class="gb-card stat"><strong>{{ d.completedOrders }}</strong><span>{{ 'admin.completedOrders' | t }}</span></div>
+      <div class="gb-card stat"><strong>₹{{ d.customerCollected }}</strong><span>{{ 'admin.customerCollected' | t }}</span></div>
+      <div class="gb-card stat"><strong>₹{{ d.grossSales }}</strong><span>{{ 'admin.grossSales' | t }}</span></div>
+    </div>
+
+    <h2 class="gb-section-title">{{ 'admin.earnings' | t }}</h2>
+    <div class="gb-card earnings">
+      <div><span>{{ 'admin.platformFees' | t }}</span><strong>₹{{ d.platformFeeEarnings }}</strong></div>
+      <div><span>{{ 'admin.foodCommission' | t }}</span><strong>₹{{ d.foodCommissionEarnings }}</strong></div>
+      <div><span>{{ 'admin.bagFees' | t }}</span><strong>₹{{ d.bagFeeEarnings }}</strong></div>
+      <div class="total"><span>{{ 'admin.accountCredit' | t }}</span><strong>₹{{ d.ownerAccountCredit }}</strong></div>
+    </div>
+
+    <h2 class="gb-section-title">{{ 'admin.restaurantApplications' | t }}</h2>
+    @for (application of applications(); track application.id) {
+      <div class="gb-card review-card">
+        @if (application.photoUrl) {
+          <img class="review-photo" [src]="application.photoUrl" [alt]="application.name" />
+        }
+        <h3>{{ application.name }}</h3>
+        <p>{{ 'admin.applicant' | t: { name: application.ownerName ?? '', phone: application.ownerPhone } }}</p>
+        @if (application.description) { <p>{{ application.description }}</p> }
+        @if (application.addressText) { <p class="gb-soft">{{ application.addressText }}</p> }
+        @if (application.googlePlaceId) {
+          <p class="gb-soft">{{ 'admin.placeId' | t: { id: application.googlePlaceId } }}</p>
+        }
+        <div class="review-actions">
+          <ion-button [disabled]="actionId() !== null" (click)="reviewRestaurant(application, true)">
+            {{ 'admin.approveRestaurant' | t }}
+          </ion-button>
+          <ion-button fill="outline" color="medium" [disabled]="actionId() !== null" (click)="reviewRestaurant(application, false)">
+            {{ 'admin.rejectRestaurant' | t }}
+          </ion-button>
+        </div>
+      </div>
+    } @empty {
+      <p class="gb-soft">{{ 'admin.noApplications' | t }}</p>
+    }
+
+    <h2 class="gb-section-title">{{ 'admin.withdrawals' | t }}</h2>
+    @for (withdrawal of withdrawals(); track withdrawal.id) {
+      <div class="gb-card review-card">
+        <h3>{{ withdrawal.riderName ?? withdrawal.riderPhone }}</h3>
+        <p>{{ 'admin.riderRecipient' | t: { name: withdrawal.riderName ?? '', phone: withdrawal.riderPhone } }}</p>
+        <p><strong>₹{{ withdrawal.amount }}</strong> · {{ withdrawal.upiId }}</p>
+        <p class="gb-soft">{{ 'admin.withdrawalPayNote' | t }}</p>
+        <div class="review-actions">
+          <ion-button [disabled]="actionId() !== null" (click)="reviewWithdrawal(withdrawal, true)">
+            {{ 'admin.markPaid' | t }}
+          </ion-button>
+          <ion-button fill="outline" color="medium" [disabled]="actionId() !== null" (click)="reviewWithdrawal(withdrawal, false)">
+            {{ 'admin.rejectWithdrawal' | t }}
+          </ion-button>
+        </div>
+      </div>
+    } @empty {
+      <p class="gb-soft">{{ 'admin.noWithdrawals' | t }}</p>
+    }
+
+    <h2 class="gb-section-title">{{ 'admin.upiSettings' | t }}</h2>
+    <div class="gb-card upi-settings">
+      <div class="toggle-row">
+        <strong>{{ 'admin.upiEnabled' | t }}</strong>
+        <ion-toggle [checked]="d.settings.upiEnabled" (ionChange)="setUpiEnabled($any($event).detail.checked)" />
+      </div>
+      <label>{{ 'admin.merchantName' | t }}</label>
+      <input class="gb-input" [(ngModel)]="d.settings.merchantName" />
+      <label>{{ 'admin.merchantVpa' | t }}</label>
+      <input class="gb-input" [(ngModel)]="d.settings.merchantVpa" placeholder="yourname@bank" />
+      <ion-button expand="block" [disabled]="saving()" (click)="saveUpi()">
+        {{ saving() ? ('common.loading' | t) : ('admin.saveSettings' | t) }}
+      </ion-button>
+    </div>
+  }
+
+  @if (loading()) {
+    <p>{{ 'common.loading' | t }}</p>
+  }
+  @if (error()) {
+    <p class="gb-error" role="alert">{{ error() }}</p>
+  }
+  @if (notice()) {
+    <p class="success" role="status">{{ notice() }}</p>
+  }
+</ion-content>

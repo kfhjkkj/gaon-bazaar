@@ -1,0 +1,132 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start"><ion-back-button defaultHref="/home" text=""></ion-back-button></ion-buttons>
+    <ion-title>{{ 'track.title' | t }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <app-load-state [loading]="loading()" [error]="error()" (retry)="loadOrder()" />
+
+  @if (order(); as o) {
+    <div class="banner" [class.good]="o.status === 'Ready'" [class.bad]="isFailed()">
+      <div class="small">{{ 'track.header' | t: { shop: o.shop?.name ?? '', id: o.id } }}</div>
+      <div class="big">{{ emoji() }} {{ statusText() }}</div>
+      @if (o.status === 'Ready' && o.orderType === 'Pickup') {
+        <div class="small">{{ 'track.collectFromShop' | t }}</div>
+      }
+    </div>
+
+    @if (!isFailed()) {
+      <div class="gb-card steps">
+        @for (step of steps(); track step; let i = $index) {
+          <div class="step" [class.done]="i <= currentIndex()">
+            <span class="dot">
+              @if (i <= currentIndex()) {
+                ✓
+              }
+            </span>
+            <span>{{ statusLabel(step) }}</span>
+          </div>
+        }
+      </div>
+    }
+
+    @if (o.orderType === 'Delivery' && o.deliveryLatitude !== null && o.deliveryLongitude !== null) {
+      <section class="gb-card live-tracking">
+        <h2>{{ 'track.liveMap' | t }}</h2>
+        <p class="arrival-status">{{ riderArrivalMessage() | t }}</p>
+        @if (remainingDistanceText(); as distance) {
+          <p class="distance">{{ 'track.distanceRemaining' | t: { km: distance } }}</p>
+        }
+        <app-live-rider-map
+          [riderPosition]="riderLocation()"
+          [deliveryPosition]="{ latitude: o.deliveryLatitude, longitude: o.deliveryLongitude }"
+        />
+        <p class="map-note">{{ 'track.distanceEstimate' | t }}</p>
+      </section>
+    }
+    @if (o.orderType === 'Delivery' && (o.deliveryLatitude === null || o.deliveryLongitude === null)) {
+      <p class="gb-card map-unavailable">{{ 'track.mapUnavailable' | t }}</p>
+    }
+
+    <div class="gb-card">
+      @for (line of o.items; track line.name) {
+        <div class="line invoice-item">
+          <span class="invoice-item-name">
+            @if (line.photoUrl) {
+              <img class="invoice-item-photo" [src]="line.photoUrl" [alt]="line.name" />
+            }
+            {{ line.name }} × {{ line.quantity }}
+          </span>
+          <span>₹{{ line.unitPrice * line.quantity }}</span>
+        </div>
+      }
+      <div class="line">
+        <span>{{ 'checkout.itemTotal' | t }}</span>
+        <span>₹{{ o.itemsTotal }}</span>
+      </div>
+      @if (o.deliveryFee > 0) {
+        <div class="line">
+          <span>{{ 'track.deliveryFee' | t }}</span>
+          <span>₹{{ o.deliveryFee }}</span>
+        </div>
+      }
+      @if (o.platformFee > 0) {
+        <div class="line">
+          <span>{{ 'checkout.platformFee' | t }}</span>
+          <span>₹{{ o.platformFee }}</span>
+        </div>
+      }
+      @if (o.bagFee > 0) {
+        <div class="line">
+          <span>{{ 'checkout.bagFee' | t }}</span>
+          <span>₹{{ o.bagFee }}</span>
+        </div>
+      }
+      @if (o.cutleryRequested) {
+        <div class="line">
+          <span>{{ 'checkout.cutleryRequested' | t }}</span>
+          <span>{{ 'common.yes' | t }}</span>
+        </div>
+      }
+      <div class="line total">
+        <span>{{ 'checkout.total' | t }}</span>
+        <span>₹{{ o.grandTotal }}</span>
+      </div>
+      <div class="gb-soft">{{ 'track.payment' | t: { method: paymentText() } }}</div>
+      @if (o.paymentMethod === 'Upi' && o.paymentStatus === 'Pending') {
+        <ion-button expand="block" color="success" (click)="confirmDemoPayment()">
+          {{ 'track.confirmDemoUpi' | t }}
+        </ion-button>
+      }
+    </div>
+
+    @if (o.shop) {
+      <ion-button expand="block" class="gb-pill-btn" (click)="showDirections(o)">{{ 'track.openDirections' | t }}</ion-button>
+    }
+
+    @if (o.status === 'Delivered' && o.orderType === 'Delivery' && !o.hasRiderFeedback) {
+      <section class="gb-card rider-feedback">
+        <h2>{{ 'track.rateRider' | t }}</h2>
+        <div class="rating-choice" role="group" [attr.aria-label]="'track.rateRider' | t">
+          @for (rating of [1, 2, 3, 4, 5]; track rating) {
+            <button
+              type="button"
+              [class.selected]="rating <= feedbackRating()"
+              (click)="feedbackRating.set(rating)"
+              [attr.aria-label]="rating + ' stars'"
+            >
+              ★
+            </button>
+          }
+        </div>
+        <label for="rider-comment">{{ 'track.riderComment' | t }}</label>
+        <textarea id="rider-comment" class="gb-input" rows="3" maxlength="500" [(ngModel)]="feedbackComment"></textarea>
+        <ion-button expand="block" [disabled]="feedbackBusy()" (click)="submitRiderFeedback()">{{
+          'track.submitRiderFeedback' | t
+        }}</ion-button>
+      </section>
+    }
+  }
+</ion-content>

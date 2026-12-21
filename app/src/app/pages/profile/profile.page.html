@@ -1,0 +1,101 @@
+<ion-content [fullscreen]="true">
+  <header class="top">
+    <span class="avatar" aria-hidden="true">👤</span>
+    <h1>{{ 'profile.title' | t }}</h1>
+  </header>
+
+  <main class="body">
+    <div class="gb-card details">
+      <div class="field">
+        <span class="gb-soft">{{ 'profile.name' | t }}</span>
+        <strong>{{ auth.user()?.name || ('profile.noName' | t) }}</strong>
+      </div>
+      <div class="field">
+        <span class="gb-soft">{{ 'profile.phone' | t }}</span>
+        <strong>{{ auth.user()?.phone }}</strong>
+      </div>
+      <div class="field">
+        <span class="gb-soft">{{ 'profile.language' | t }}</span>
+        <span class="switch"><app-lang-switch /></span>
+      </div>
+    </div>
+
+    <section class="gb-card address-card">
+      <h2>{{ 'profile.addressTitle' | t }}</h2>
+      <p class="gb-soft">{{ 'profile.addressHint' | t }}</p>
+      <label for="profile-address">{{ 'checkout.address' | t }}</label>
+      <textarea
+        id="profile-address"
+        class="gb-input"
+        rows="3"
+        [placeholder]="'profile.addressPlaceholder' | t"
+        [(ngModel)]="address"
+        (ngModelChange)="addressSaved = false; addressSaveFailed = false"
+      ></textarea>
+      <ion-button expand="block" fill="outline" class="gb-pill-btn" (click)="saveAddress()">
+        {{ 'profile.saveAddress' | t }}
+      </ion-button>
+      @if (addressSaved) {
+        <p class="address-message" role="status">{{ 'profile.addressSaved' | t }}</p>
+      }
+      @if (addressSaveFailed) {
+        <p class="gb-error" role="alert">{{ 'profile.addressSaveFailed' | t }}</p>
+      }
+    </section>
+
+    @if (auth.user()?.role === 'Customer') {
+      <section class="gb-card address-card">
+        <h2>{{ 'profile.listRestaurant' | t }}</h2>
+        @if (applications().length > 0) {
+          @for (application of applications(); track application.id) {
+            @if (application.status === 'Pending') {
+              <p role="status">{{ 'profile.applicationPending' | t }}</p>
+            } @else if (application.status === 'Approved') {
+              <p role="status">{{ 'profile.applicationApproved' | t }}</p>
+            } @else {
+              <p class="gb-error">{{ 'profile.applicationRejected' | t: { note: application.reviewNote || ('admin.rejectRestaurant' | t) } }}</p>
+            }
+          }
+        }
+        @if (canApplyForRestaurant()) {
+          <label for="restaurant-name">{{ 'profile.restaurantName' | t }}</label>
+          <input id="restaurant-name" class="gb-input" [(ngModel)]="restaurantName" />
+          <label for="restaurant-description">{{ 'profile.restaurantDescription' | t }}</label>
+          <textarea id="restaurant-description" class="gb-input" rows="2" [(ngModel)]="restaurantDescription"></textarea>
+          <label for="restaurant-address">{{ 'profile.restaurantAddress' | t }}</label>
+          <input id="restaurant-address" class="gb-input" [(ngModel)]="restaurantAddress" />
+          <label for="restaurant-location">{{ 'profile.restaurantLocation' | t }}</label>
+          <ion-button id="restaurant-location" expand="block" fill="outline" [disabled]="locationBusy()" (click)="captureRestaurantLocation()">
+            {{ locationBusy() ? ('common.loading' | t) : ('profile.captureLocation' | t) }}
+          </ion-button>
+          @if (restaurantLocation(); as location) {
+            <p class="gb-soft">{{ location.latitude }}, {{ location.longitude }}</p>
+          }
+          <label for="google-place-id">{{ 'profile.googlePlaceId' | t }}</label>
+          <input id="google-place-id" class="gb-input" [(ngModel)]="googlePlaceId" />
+          <label for="restaurant-photo">{{ 'profile.restaurantPhoto' | t }}</label>
+          <input id="restaurant-photo" class="gb-input" type="file" accept="image/jpeg,image/png,image/webp" (change)="uploadRestaurantPhoto($event)" />
+          @if (restaurantPhotoUrl()) {
+            <img class="restaurant-preview" [src]="restaurantPhotoUrl()" [alt]="restaurantName" />
+          }
+          @if (imageBusy()) {
+            <p class="gb-soft">{{ 'owner.uploadingImage' | t }}</p>
+          }
+          <ion-button expand="block" [disabled]="applicationBusy() || imageBusy() || !restaurantName.trim() || !restaurantLocation()" (click)="submitRestaurantApplication()">
+            {{ 'profile.submitRestaurant' | t }}
+          </ion-button>
+        }
+        @if (applicationSubmitted()) {
+          <p role="status">{{ 'profile.applicationSubmitted' | t }}</p>
+        }
+        @if (applicationError()) {
+          <p class="gb-error" role="alert">{{ applicationError() }}</p>
+        }
+      </section>
+    }
+
+    <ion-button expand="block" fill="outline" class="gb-pill-btn" (click)="logout()">{{ 'profile.logout' | t }}</ion-button>
+  </main>
+</ion-content>
+
+<app-bottom-nav />

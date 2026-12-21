@@ -1,0 +1,113 @@
+// Gaon Bazaar - Ionic theme tokens (src/theme/variables.scss)
+// Shared design tokens for the marketplace.
+
+// ---- Brand palette -------------------------------------------------
+$gb-maroon: #205b45;
+$gb-maroon-dark: #174735;
+$gb-orange: #e3a23b;
+$gb-cream: #f5f8f5;
+$gb-peach: #fff0d6;
+$gb-border: #e2e9e3;
+$gb-text: #1e2b23;
+$gb-text-soft: #66746b;
+$gb-green: #287a50;
+$gb-green-bg: #e7f3eb;
+$gb-red: #a63b37;
+$gb-red-bg: #fae9e7;
+
+// ---- Shape and spacing --------------------------------------------
+$gb-radius-card: 18px;
+$gb-radius-pill: 999px;
+$gb-tap-target: 44px; // minimum touch size
+$gb-space: 8px; // 8px grid
+
+// ---- Ionic colour variables ---------------------------------------
+:root {
+  color-scheme: light;
+  --ion-font-family: 'Noto Sans Devanagari', 'Poppins', sans-serif;
+
+  --ion-background-color: #{$gb-cream};
+  --ion-text-color: #{$gb-text};
+
+  --ion-color-primary: #{$gb-maroon};
+  --ion-color-primary-rgb: 122, 31, 43;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #194a38;
+  --ion-color-primary-tint: #35705b;
+
+  --ion-color-secondary: #{$gb-orange};
+  --ion-color-secondary-rgb: 232, 117, 26;
+  --ion-color-secondary-contrast: #{$gb-text};
+  --ion-color-secondary-contrast-rgb: 58, 13, 22;
+  --ion-color-secondary-shade: #cc6717;
+  --ion-color-secondary-tint: #ea8332;
+
+  --ion-color-success: #{$gb-green};
+  --ion-color-success-rgb: 31, 107, 58;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #1b5e33;
+  --ion-color-success-tint: #357a4e;
+
+  --ion-color-danger: #{$gb-red};
+  --ion-color-danger-rgb: 138, 43, 26;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #79251a;
+  --ion-color-danger-tint: #963f2d;
+
+  --ion-toolbar-background: #ffffff;
+  --ion-toolbar-color: #{$gb-text};
+  --ion-tab-bar-background: #ffffff;
+  --ion-tab-bar-color: #{$gb-text-soft};
+  --ion-tab-bar-color-selected: #{$gb-maroon-dark};
+  --ion-border-color: #{$gb-border};
+
+  --gb-maroon-dark: #{$gb-maroon-dark};
+  --gb-peach: #{$gb-peach};
+  --gb-text-soft: #{$gb-text-soft};
+  --gb-canvas: #{$gb-cream};
+  --gb-surface: #ffffff;
+  --gb-border: #{$gb-border};
+  --gb-shadow: 0 12px 30px rgba(31, 74, 54, 0.08);
+}
+
+// ---- Reusable pieces ----------------------------------------------
+.gb-card {
+  background: var(--gb-surface);
+  border: 1px solid var(--gb-border);
+  border-radius: $gb-radius-card;
+  box-shadow: var(--gb-shadow);
+  padding: 16px;
+}
+
+.gb-pill-btn {
+  min-height: 48px;
+  border-radius: $gb-radius-pill;
+  font-weight: 700;
+}
+
+.gb-chip-open {
+  background: $gb-green-bg;
+  color: $gb-green;
+  padding: 3px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.gb-chip-closed {
+  background: $gb-red-bg;
+  color: $gb-red;
+  padding: 3px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+ion-button,
+ion-item,
+ion-tab-button {
+  min-height: $gb-tap-target;
+}

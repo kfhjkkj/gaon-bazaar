@@ -1,0 +1,68 @@
+.top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 24px 20px;
+  background: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast);
+  border-radius: 0 0 24px 24px;
+}
+.top h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 28px;
+}
+.body {
+  padding: 20px 16px 120px;
+}
+.details {
+  margin-bottom: 20px;
+}
+.address-card {
+  margin-bottom: 20px;
+}
+.address-card h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+.address-card p {
+  margin: 0 0 12px;
+}
+.address-card textarea {
+  resize: vertical;
+}
+.restaurant-preview {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  margin: 10px 0;
+  border-radius: 14px;
+  object-fit: cover;
+}
+.address-message {
+  color: var(--ion-color-success);
+}
+.field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  border-bottom: 1px solid var(--ion-border-color);
+}
+.field:last-child {
+  border-bottom: 0;
+}
+.switch {
+  color: var(--ion-color-primary);
+}

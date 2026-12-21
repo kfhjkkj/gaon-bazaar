@@ -1,0 +1,10 @@
+<ion-app>
+  <ion-router-outlet></ion-router-outlet>
+  @if (showWelcome()) {
+    <div class="welcome-splash" role="status" aria-live="polite">
+      <div class="brand-mark" aria-hidden="true">GB</div>
+      <h1>{{ 'welcome.greeting' | t: { name: welcomeName() } }}</h1>
+      <p>{{ 'welcome.toApp' | t }}</p>
+    </div>
+  }
+</ion-app>

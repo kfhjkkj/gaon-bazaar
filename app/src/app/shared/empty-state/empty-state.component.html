@@ -1,0 +1,8 @@
+<div class="empty">
+  <div class="emoji" aria-hidden="true">{{ emoji() }}</div>
+  <p class="title">{{ title() }}</p>
+  @if (hint()) {
+    <p class="gb-soft">{{ hint() }}</p>
+  }
+  <ng-content />
+</div>

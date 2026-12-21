@@ -1,0 +1,74 @@
+.actions-bar {
+  --min-height: 44px;
+}
+.open-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.order {
+  margin-bottom: 12px;
+}
+.menu-form {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.menu-form h3 {
+  margin: 0 0 4px;
+}
+.menu-form label {
+  font-size: 13px;
+  font-weight: 600;
+}
+.menu-item-card {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.menu-item-photo {
+  width: 72px;
+  height: 72px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.menu-item-fields {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+.menu-item-inputs {
+  display: grid;
+  gap: 6px;
+}
+.menu-item-inputs label {
+  font-size: 13px;
+  font-weight: 600;
+}
+.menu-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.tag {
+  padding: 3px 12px;
+  border-radius: 10px;
+  background: var(--gb-peach);
+  color: var(--ion-color-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}

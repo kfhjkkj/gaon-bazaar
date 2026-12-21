@@ -1,0 +1,271 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>{{ shop()?.name ?? ('owner.panel' | t) }}</ion-title>
+  </ion-toolbar>
+  <ion-toolbar color="primary" class="actions-bar">
+    <ion-buttons slot="end">
+      <app-lang-switch />
+      <ion-button (click)="logout()">{{ 'owner.logout' | t }}</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <app-load-state [loading]="loading()" [error]="error()" (retry)="start()" />
+
+  @if (shop(); as currentShop) {
+    <div class="gb-card open-row">
+      <strong>{{ (currentShop.isOpen ? 'owner.shopOpen' : 'owner.shopClosed') | t }}</strong>
+      <ion-toggle
+        [checked]="currentShop.isOpen"
+        [attr.aria-label]="'owner.openSwitch' | t"
+        (ionChange)="setOpen($any($event).detail.checked)"
+      ></ion-toggle>
+    </div>
+  }
+
+  @if (shop(); as currentShop) {
+    <h2 class="gb-section-title">{{ 'owner.menu' | t }}</h2>
+    <div class="gb-card menu-form">
+      <h3>{{ 'owner.addMenuItem' | t }}</h3>
+      <label for="item-name">{{ 'owner.itemName' | t }}</label>
+      <input id="item-name" class="gb-input" [(ngModel)]="itemName" />
+      @if (currentShop.kind === 'Grocery') {
+        <label for="item-brand">{{ 'owner.itemBrand' | t }}</label>
+        <input id="item-brand" class="gb-input" [(ngModel)]="itemBrand" />
+        <label for="item-category">{{ 'owner.itemCategory' | t }}</label>
+        <input id="item-category" class="gb-input" [(ngModel)]="itemCategory" />
+      }
+      <label for="item-price">{{ 'owner.itemPrice' | t }}</label>
+      <input id="item-price" class="gb-input" type="number" min="0.01" step="0.01" [(ngModel)]="itemPrice" />
+      <label for="item-mrp">{{ 'owner.itemMrp' | t }}</label>
+      <input id="item-mrp" class="gb-input" type="number" [min]="itemPrice ?? 0.01" step="0.01" [(ngModel)]="itemMrp" />
+      @if (itemMrp !== null && itemPrice !== null && itemMrp <= itemPrice) {
+        <p class="gb-error" role="alert">{{ 'owner.mrpMustExceedPrice' | t }}</p>
+      }
+      <label for="item-unit">{{ 'owner.itemUnit' | t }}</label>
+      <input id="item-unit" class="gb-input" [(ngModel)]="itemUnit" />
+      @if (currentShop.kind === 'Grocery') {
+        <label for="item-pack-unit">{{ 'owner.packType' | t }}</label>
+        <select id="item-pack-unit" class="gb-input" [(ngModel)]="itemPackUnit">
+          <option value="">{{ 'owner.singleItem' | t }}</option>
+          <option value="Weight">{{ 'owner.packWeight' | t }}</option>
+          <option value="Volume">{{ 'owner.packVolume' | t }}</option>
+        </select>
+        @if (itemPackUnit) {
+          <label for="item-pack-sizes">{{ 'owner.packSizes' | t }}</label>
+          <input id="item-pack-sizes" class="gb-input" [(ngModel)]="itemPackSizes" placeholder="500,1000,5000,25000" />
+          <small class="gb-soft">{{ 'owner.packSizesHint' | t }}</small>
+          @if (!isValidPackSizes(itemPackSizes)) {
+            <p class="gb-error" role="alert">{{ 'owner.invalidPackSizes' | t }}</p>
+          }
+        }
+      }
+      <label for="item-stock">{{ 'owner.itemStock' | t }}</label>
+      <input id="item-stock" class="gb-input" type="number" min="0" step="1" [(ngModel)]="itemStockCount" />
+      <label for="item-diet">{{ 'menu.dietFilter' | t }}</label>
+      <select id="item-diet" class="gb-input" [(ngModel)]="itemDiet">
+        <option value="veg">{{ 'owner.itemVeg' | t }}</option>
+        <option value="nonveg">{{ 'owner.itemNonVeg' | t }}</option>
+        <option value="unspecified">{{ 'owner.itemNoDiet' | t }}</option>
+      </select>
+      <label for="item-photo">{{ 'owner.itemPhoto' | t }}</label>
+      <input
+        id="item-photo"
+        class="gb-input"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        (change)="setItemPhoto($event)"
+      />
+      @if (menuImageBusy()) {
+        <p class="gb-soft">{{ 'owner.uploadingImage' | t }}</p>
+      }
+      @if (menuSuccess()) {
+        <p class="success" role="status">{{ 'owner.itemAdded' | t }}</p>
+      }
+      <ion-button
+        expand="block"
+        [disabled]="
+          menuBusy() ||
+          !itemName.trim() ||
+          !itemPrice ||
+          itemPrice <= 0 ||
+          (itemPackUnit && !isValidPackSizes(itemPackSizes)) ||
+          (itemMrp !== null && itemPrice !== null && itemMrp <= itemPrice)
+        "
+        (click)="addMenuItem()"
+      >
+        {{ 'owner.saveItem' | t }}
+      </ion-button>
+    </div>
+
+    @for (item of menuItems(); track item.id) {
+      <div class="gb-card menu-item-card">
+        @if (item.photoUrl) {
+          <img class="menu-item-photo" [src]="item.photoUrl" [alt]="item.name" />
+        }
+        <div class="menu-item-fields">
+          <strong>{{ item.brand ? item.brand + ' ' : '' }}{{ item.name }}</strong>
+          @if (item.category) {
+            <span class="gb-soft">{{ item.category }}</span>
+          }
+          <div class="gb-soft">
+            {{ 'owner.currentPrice' | t }}: ₹{{ item.price }} · {{ item.unit }}
+            @if (item.mrp && item.mrp > item.price) {
+              · <s>₹{{ item.mrp }}</s>
+            }
+          </div>
+          <div class="gb-soft">{{ 'owner.priceUpdated' | t }} {{ item.priceUpdatedAt | date: 'shortDate' }}</div>
+          @if (!item.isAvailable) {
+            <span class="gb-chip-closed">{{ 'menu.soldOut' | t }}</span>
+          }
+          <div class="menu-item-inputs">
+            @if (currentShop.kind === 'Grocery') {
+              <label [for]="'edit-brand-' + item.id">{{ 'owner.itemBrand' | t }}</label>
+              <input [id]="'edit-brand-' + item.id" class="gb-input" [(ngModel)]="item.brand" />
+              <label [for]="'edit-category-' + item.id">{{ 'owner.itemCategory' | t }}</label>
+              <input [id]="'edit-category-' + item.id" class="gb-input" [(ngModel)]="item.category" />
+            }
+            <label [for]="'edit-price-' + item.id">{{ 'owner.itemPrice' | t }}</label>
+            <input
+              [id]="'edit-price-' + item.id"
+              class="gb-input"
+              type="number"
+              min="0.01"
+              step="0.01"
+              [(ngModel)]="item.priceDraft"
+            />
+            <label [for]="'edit-mrp-' + item.id">{{ 'owner.itemMrp' | t }}</label>
+            <input
+              [id]="'edit-mrp-' + item.id"
+              class="gb-input"
+              type="number"
+              [min]="item.priceDraft"
+              step="0.01"
+              [(ngModel)]="item.mrpDraft"
+            />
+            @if (item.mrpDraft !== null && item.mrpDraft <= item.priceDraft) {
+              <p class="gb-error" role="alert">{{ 'owner.mrpMustExceedPrice' | t }}</p>
+            }
+            <label [for]="'edit-stock-' + item.id">{{ 'owner.itemStock' | t }}</label>
+            <input
+              [id]="'edit-stock-' + item.id"
+              class="gb-input"
+              type="number"
+              min="0"
+              step="1"
+              [(ngModel)]="item.stockCountDraft"
+            />
+            @if (currentShop.kind === 'Grocery') {
+              <label [for]="'edit-pack-unit-' + item.id">{{ 'owner.packType' | t }}</label>
+              <select [id]="'edit-pack-unit-' + item.id" class="gb-input" [(ngModel)]="item.packUnitDraft">
+                <option value="">{{ 'owner.singleItem' | t }}</option>
+                <option value="Weight">{{ 'owner.packWeight' | t }}</option>
+                <option value="Volume">{{ 'owner.packVolume' | t }}</option>
+              </select>
+              @if (item.packUnitDraft) {
+                <label [for]="'edit-pack-sizes-' + item.id">{{ 'owner.packSizes' | t }}</label>
+                <input
+                  [id]="'edit-pack-sizes-' + item.id"
+                  class="gb-input"
+                  [(ngModel)]="item.packSizesDraft"
+                  placeholder="500,1000,5000,25000"
+                />
+                <small class="gb-soft">{{ 'owner.packSizesHint' | t }}</small>
+                @if (!isValidPackSizes(item.packSizesDraft)) {
+                  <p class="gb-error" role="alert">{{ 'owner.invalidPackSizes' | t }}</p>
+                }
+              }
+            }
+            <label [for]="'edit-photo-' + item.id">{{ 'owner.itemPhoto' | t }}</label>
+            <input
+              [id]="'edit-photo-' + item.id"
+              class="gb-input"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              (change)="setMenuItemPhoto(item.id, $event)"
+            />
+          </div>
+          <div class="menu-item-actions">
+            <ion-button
+              size="small"
+              [disabled]="
+                menuSaveId() !== null ||
+                (item.mrpDraft !== null && item.mrpDraft <= item.priceDraft) ||
+                (item.packUnitDraft && !isValidPackSizes(item.packSizesDraft))
+              "
+              (click)="saveMenuItem(item)"
+            >
+              {{ menuSaveId() === item.id ? ('common.loading' | t) : ('owner.saveChanges' | t) }}
+            </ion-button>
+            <ion-button
+              size="small"
+              fill="outline"
+              [disabled]="menuSaveId() !== null || (!item.isAvailable && item.stockCount === 0)"
+              (click)="toggleMenuAvailability(item)"
+            >
+              {{ (item.isAvailable ? 'owner.markSoldOut' : 'owner.markInStock') | t }}
+            </ion-button>
+          </div>
+        </div>
+      </div>
+    } @empty {
+      @if (!loading()) {
+        <p class="gb-soft">{{ 'owner.noMenuItems' | t }}</p>
+      }
+    }
+  }
+
+  <h2 class="gb-section-title">{{ 'owner.orders' | t }}</h2>
+  @for (order of orders(); track order.id) {
+    <div class="gb-card order">
+      <div class="top">
+        <strong>{{ 'order.number' | t: { id: order.id } }}</strong>
+        <span class="tag">{{ i18n.status(order.status) }}</span>
+      </div>
+
+      @for (item of order.items; track item.name) {
+        <div>{{ item.name }} × {{ item.quantity }}</div>
+      }
+      @if (order.note) {
+        <div class="gb-soft">{{ 'owner.note' | t: { note: order.note } }}</div>
+      }
+      <div class="gb-soft">{{ i18n.orderType(order.orderType) }} · ₹{{ order.grandTotal }}</div>
+      @if (order.commissionAmount > 0) {
+        <div class="gb-soft">{{ 'owner.commission' | t: { pct: order.commissionPct, amount: order.commissionAmount } }}</div>
+      }
+      @if (order.bagRequested) {
+        <div class="gb-soft">{{ 'checkout.bagRequested' | t }}</div>
+      }
+      @if (order.cutleryRequested) {
+        <div class="gb-soft">{{ 'checkout.cutleryRequested' | t }}</div>
+      }
+
+      <div class="actions">
+        @switch (order.status) {
+          @case ('Placed') {
+            <ion-button fill="outline" (click)="changeStatus(order, 'Rejected')">{{ 'owner.reject' | t }}</ion-button>
+            <ion-button (click)="changeStatus(order, 'Accepted')">{{ 'owner.accept' | t }}</ion-button>
+          }
+          @case ('Accepted') {
+            <ion-button (click)="changeStatus(order, 'Preparing')">{{ 'owner.startPrep' | t }}</ion-button>
+          }
+          @case ('Preparing') {
+            <ion-button color="success" (click)="changeStatus(order, 'Ready')">{{ 'owner.markReady' | t }}</ion-button>
+          }
+          @case ('Ready') {
+            @if (order.orderType === 'Pickup') {
+              <ion-button (click)="changeStatus(order, 'Collected')">{{ 'owner.collected' | t }}</ion-button>
+            } @else {
+              <span class="gb-soft">{{ 'owner.waitRider' | t }}</span>
+            }
+          }
+        }
+      </div>
+    </div>
+  } @empty {
+    @if (!loading()) {
+      <p class="gb-soft">{{ 'owner.noOrders' | t }}</p>
+    }
+  }
+</ion-content>
